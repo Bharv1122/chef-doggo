@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
-import { PrismaClient } from '@prisma/client';
+import { prisma } from '@/lib/db';
 import { generateRecipe } from '@/lib/recipe-generator';
 import { getHealthConditionRestrictions } from '@/lib/nutrition-utils';
 import { checkMedicationInteractions, getMedicationDisclaimerTier } from '@/lib/medication-interactions';
@@ -11,7 +11,6 @@ import { determineDosha, checkAyurvedaAlignment, detectHolisticConflicts } from 
 import { validateRecipeSafety, getSafetyReport } from '@/lib/safety-validation';
 import { getBreedHealthInfo } from '@/lib/breed-health-database';
 
-const prisma = new PrismaClient();
 
 export const dynamic = 'force-dynamic';
 

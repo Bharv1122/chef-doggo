@@ -1,10 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
-import { PrismaClient } from '@prisma/client';
+import { prisma } from '@/lib/db';
 import { calculateDailyCalories } from '@/lib/nutrition-utils';
-
-const prisma = new PrismaClient();
 
 export const dynamic = 'force-dynamic';
 
@@ -98,8 +96,14 @@ export async function POST(req: NextRequest) {
     });
 
     return NextResponse.json({ dog }, { status: 201 });
-  } catch (error) {
+  } catch (error: any) {
     console.error('Create dog error:', error);
-    return NextResponse.json({ error: 'Failed to create dog profile' }, { status: 500 });
+    // Return more detailed error for debugging
+    const errorMessage = error?.message || 'Failed to create dog profile';
+    const errorCode = error?.code || 'UNKNOWN';
+    return NextResponse.json({ 
+      error: 'Failed to create dog profile',
+      details: process.env.NODE_ENV === 'development' ? { message: errorMessage, code: errorCode } : undefined
+    }, { status: 500 });
   }
 }
