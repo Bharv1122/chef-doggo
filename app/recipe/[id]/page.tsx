@@ -5,7 +5,7 @@ import { useSession } from 'next-auth/react';
 import { useRouter, useParams } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { ArrowLeft, Heart, Trash2, Loader2, ChefHat, ShoppingCart, AlertCircle, Package, Snowflake, Flame, Calendar, Leaf, Sparkles } from 'lucide-react';
+import { ArrowLeft, Heart, Trash2, Loader2, ChefHat, ShoppingCart, AlertCircle, Package, Snowflake, Flame, Calendar } from 'lucide-react';
 import Link from 'next/link';
 import { toast } from 'sonner';
 import { motion } from 'framer-motion';
@@ -185,48 +185,6 @@ export default function RecipeDetailPage() {
                   At {recipe.portionInfo.mealsPerDay} meals per day, this will last approximately {Math.ceil(recipe.portionInfo.totalServings / recipe.portionInfo.mealsPerDay)} days.
                 </p>
               </div>
-            </Card>
-          )}
-
-          {/* Holistic Applied Section - Show if Ayurvedic dosha was applied */}
-          {recipe?.holisticApplied && (
-            <Card className="p-6 bg-gradient-to-br from-green-50 to-emerald-50 border-2 border-green-400">
-              <div className="flex items-start gap-3 mb-4">
-                <div className="w-12 h-12 rounded-full bg-green-500 flex items-center justify-center">
-                  <Leaf className="w-6 h-6 text-white" />
-                </div>
-                <div>
-                  <div className="flex items-center gap-2">
-                    <h2 className="text-xl font-semibold text-[#1C1917]">Ayurvedic Dosha Applied</h2>
-                    <span className="px-3 py-1 bg-green-500 text-white text-sm font-semibold rounded-full">
-                      {recipe.holisticApplied.ayurvedicDosha}
-                    </span>
-                  </div>
-                  <p className="text-[#78716C] mt-1">
-                    {recipe.holisticApplied.doshaDescription}
-                  </p>
-                </div>
-              </div>
-              
-              <div className="bg-white/70 p-4 rounded-lg">
-                <h3 className="font-semibold text-[#1C1917] mb-3 flex items-center gap-2">
-                  <Sparkles className="w-5 h-5 text-green-500" />
-                  How This Recipe Was Customized For Your Dog's Dosha
-                </h3>
-                <ul className="space-y-2">
-                  {recipe.holisticApplied.ingredientPrinciples?.map((principle: string, i: number) => (
-                    <li key={i} className="text-sm text-[#1C1917] flex items-start gap-2">
-                      <span className="text-green-500 flex-shrink-0">✓</span>
-                      {principle}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-              
-              <p className="text-xs text-[#78716C] mt-4 italic">
-                This recipe follows Ayurvedic principles for {recipe.holisticApplied.ayurvedicDosha} dosha. 
-                Each ingredient was specifically selected to help balance your dog's constitution.
-              </p>
             </Card>
           )}
 

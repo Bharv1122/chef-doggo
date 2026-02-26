@@ -1,1 +1,1 @@
-{"version":1,"functions":{"/api/auth/[...nextauth]":{},"/api/disclaimers":{},"/api/dogs/[id]":{},"/api/dogs":{},"/api/recipes":{},"/api/recipes/[id]":{},"/api/recipes/generate":{}}}
+{"version":1,"functions":{"/api/auth/[...nextauth]":{},"/api/recipes/[id]":{},"/api/recipes":{},"/api/recipes/generate":{},"/api/dogs/[id]":{},"/api/disclaimers":{},"/api/dogs":{}}}
