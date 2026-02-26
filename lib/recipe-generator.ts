@@ -24,6 +24,7 @@ interface RecipeGenerationParams {
     phosphorus?: number;
   };
   portionSize?: PortionSize;
+  ayurvedicDosha?: 'vata' | 'pitta' | 'kapha';
 }
 
 interface GeneratedRecipe {
@@ -271,47 +272,157 @@ function generateIngredients(params: RecipeGenerationParams) {
   
   // Calculate portions based on calorie needs
   const caloriesPerDay = params.dailyCalories;
+  const dosha = params.ayurvedicDosha;
   
-  // 40% protein sources
+  // 40% protein sources - customized by dosha
   const proteinCalories = caloriesPerDay * 0.4;
   let proteinSource = 'chicken breast';
+  let proteinNotes = 'Lean, cooked';
   
-  if (params.nutritionPhilosophy === 'High-Protein') {
+  // Ayurvedic dosha-based protein selection
+  if (dosha === 'pitta') {
+    // Pitta: Cooling proteins - turkey is best, avoid chicken/beef/lamb
     proteinSource = 'lean ground turkey';
-  } else if (params.allergies?.some?.(a => a?.toLowerCase?.()?.includes?.('chicken'))) {
-    proteinSource = 'lean ground beef';
+    proteinNotes = 'Cooling protein for Pitta balance';
+  } else if (dosha === 'vata') {
+    // Vata: Warming, grounding proteins
+    proteinSource = 'chicken breast';
+    proteinNotes = 'Warming protein for Vata grounding';
+  } else if (dosha === 'kapha') {
+    // Kapha: Light, lean proteins
+    proteinSource = 'lean ground turkey';
+    proteinNotes = 'Light protein for Kapha balance';
+  } else if (params.nutritionPhilosophy === 'High-Protein') {
+    proteinSource = 'lean ground turkey';
+  }
+  
+  // Check for allergies after dosha selection
+  if (params.allergies?.some?.(a => a?.toLowerCase?.()?.includes?.('chicken')) && proteinSource.includes('chicken')) {
+    proteinSource = dosha === 'pitta' ? 'lean ground turkey' : 'lean ground beef';
+  }
+  if (params.allergies?.some?.(a => a?.toLowerCase?.()?.includes?.('turkey')) && proteinSource.includes('turkey')) {
+    proteinSource = dosha === 'pitta' ? 'white fish fillet' : 'lean ground beef';
   }
   
   const proteinOunces = Math.round((proteinCalories / 165) * 10) / 10; // ~165 cal per 4oz
   ingredients.push({
     name: proteinSource,
     amount: `${proteinOunces} oz`,
-    notes: 'Lean, cooked',
+    notes: proteinNotes,
   });
   
-  // 30% vegetables
+  // 30% vegetables - customized by dosha
   const isGrainFree = params.nutritionPhilosophy === 'Grain-Free';
   
-  ingredients.push({
-    name: 'sweet potato',
-    amount: `${Math.round(params.dogWeight * 0.15 * 10) / 10} oz`,
-    notes: 'Cooked and mashed',
-  });
+  if (dosha === 'pitta') {
+    // Pitta: Cooling vegetables - leafy greens, zucchini, cucumber
+    ingredients.push({
+      name: 'zucchini',
+      amount: `${Math.round(params.dogWeight * 0.15 * 10) / 10} oz`,
+      notes: 'Cooling vegetable for Pitta',
+    });
+    ingredients.push({
+      name: 'spinach',
+      amount: `${Math.round(params.dogWeight * 0.1 * 10) / 10} oz`,
+      notes: 'Leafy green - bitter taste balances Pitta',
+    });
+    ingredients.push({
+      name: 'green beans',
+      amount: `${Math.round(params.dogWeight * 0.08 * 10) / 10} oz`,
+      notes: 'Astringent taste for Pitta balance',
+    });
+  } else if (dosha === 'vata') {
+    // Vata: Warming, grounding vegetables
+    ingredients.push({
+      name: 'sweet potato',
+      amount: `${Math.round(params.dogWeight * 0.15 * 10) / 10} oz`,
+      notes: 'Grounding and warming for Vata',
+    });
+    ingredients.push({
+      name: 'carrots',
+      amount: `${Math.round(params.dogWeight * 0.1 * 10) / 10} oz`,
+      notes: 'Sweet taste grounds Vata',
+    });
+    ingredients.push({
+      name: 'pumpkin puree',
+      amount: `${Math.round(params.dogWeight * 0.08 * 10) / 10} oz`,
+      notes: 'Warming and nourishing',
+    });
+  } else if (dosha === 'kapha') {
+    // Kapha: Light, stimulating vegetables
+    ingredients.push({
+      name: 'broccoli',
+      amount: `${Math.round(params.dogWeight * 0.15 * 10) / 10} oz`,
+      notes: 'Light vegetable for Kapha',
+    });
+    ingredients.push({
+      name: 'spinach',
+      amount: `${Math.round(params.dogWeight * 0.1 * 10) / 10} oz`,
+      notes: 'Bitter taste reduces Kapha',
+    });
+    ingredients.push({
+      name: 'green beans',
+      amount: `${Math.round(params.dogWeight * 0.08 * 10) / 10} oz`,
+      notes: 'Astringent taste balances Kapha',
+    });
+  } else {
+    // Default vegetables
+    ingredients.push({
+      name: 'sweet potato',
+      amount: `${Math.round(params.dogWeight * 0.15 * 10) / 10} oz`,
+      notes: 'Cooked and mashed',
+    });
+    ingredients.push({
+      name: 'carrots',
+      amount: `${Math.round(params.dogWeight * 0.1 * 10) / 10} oz`,
+      notes: 'Cooked and chopped',
+    });
+    ingredients.push({
+      name: 'green beans',
+      amount: `${Math.round(params.dogWeight * 0.08 * 10) / 10} oz`,
+      notes: 'Steamed',
+    });
+  }
   
-  ingredients.push({
-    name: 'carrots',
-    amount: `${Math.round(params.dogWeight * 0.1 * 10) / 10} oz`,
-    notes: 'Cooked and chopped',
-  });
-  
-  ingredients.push({
-    name: 'green beans',
-    amount: `${Math.round(params.dogWeight * 0.08 * 10) / 10} oz`,
-    notes: 'Steamed',
-  });
-  
-  // 20% carbs
-  if (!isGrainFree) {
+  // 20% carbs - customized by dosha
+  if (dosha === 'pitta') {
+    // Pitta: Cooling grains - barley is best
+    ingredients.push({
+      name: 'barley',
+      amount: `${Math.round(params.dogWeight * 0.2 * 10) / 10} oz`,
+      notes: 'Cooling grain for Pitta - cooked',
+    });
+  } else if (dosha === 'vata') {
+    // Vata: Warming grains - rice
+    if (!isGrainFree) {
+      ingredients.push({
+        name: 'white rice',
+        amount: `${Math.round(params.dogWeight * 0.2 * 10) / 10} oz`,
+        notes: 'Easy to digest, warming for Vata',
+      });
+    } else {
+      ingredients.push({
+        name: 'pumpkin puree',
+        amount: `${Math.round(params.dogWeight * 0.15 * 10) / 10} oz`,
+        notes: 'Grain-free warming option',
+      });
+    }
+  } else if (dosha === 'kapha') {
+    // Kapha: Light grains - barley, or skip grains
+    if (!isGrainFree) {
+      ingredients.push({
+        name: 'barley',
+        amount: `${Math.round(params.dogWeight * 0.15 * 10) / 10} oz`,
+        notes: 'Light grain for Kapha - cooked',
+      });
+    } else {
+      ingredients.push({
+        name: 'butternut squash',
+        amount: `${Math.round(params.dogWeight * 0.1 * 10) / 10} oz`,
+        notes: 'Light grain-free option',
+      });
+    }
+  } else if (!isGrainFree) {
     ingredients.push({
       name: 'brown rice',
       amount: `${Math.round(params.dogWeight * 0.2 * 10) / 10} oz`,
@@ -325,12 +436,44 @@ function generateIngredients(params: RecipeGenerationParams) {
     });
   }
   
-  // 10% healthy fats
+  // 10% healthy fats - customized by dosha
   if (params.nutritionPhilosophy !== 'Low-Fat') {
+    if (dosha === 'pitta') {
+      // Pitta: Cooling oils - coconut oil
+      ingredients.push({
+        name: 'coconut oil',
+        amount: '1 tsp',
+        notes: 'Cooling fat for Pitta balance',
+      });
+    } else if (dosha === 'vata') {
+      // Vata: Warming, nourishing oils
+      ingredients.push({
+        name: 'olive oil',
+        amount: '1 tsp',
+        notes: 'Nourishing fat for Vata',
+      });
+    } else if (dosha === 'kapha') {
+      // Kapha: Minimal fats, stimulating
+      ingredients.push({
+        name: 'fish oil',
+        amount: '0.5 tsp',
+        notes: 'Light omega-3s - use sparingly for Kapha',
+      });
+    } else {
+      ingredients.push({
+        name: 'fish oil',
+        amount: '1 tsp',
+        notes: 'For omega-3 fatty acids',
+      });
+    }
+  }
+  
+  // Add dosha-specific spices/supplements
+  if (dosha === 'kapha') {
     ingredients.push({
-      name: 'fish oil',
-      amount: '1 tsp',
-      notes: 'For omega-3 fatty acids',
+      name: 'turmeric',
+      amount: '1/4 tsp',
+      notes: 'Stimulating spice - balances Kapha',
     });
   }
   

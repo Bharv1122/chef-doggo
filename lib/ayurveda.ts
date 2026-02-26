@@ -155,6 +155,45 @@ export function checkAyurvedaAlignment(
   return { aligned: true };
 }
 
+// Get Ayurveda profile from explicit dosha selection
+export function getDoshaProfile(dosha: Dosha): AyurvedaProfile {
+  switch (dosha) {
+    case 'pitta':
+      return {
+        primaryDosha: 'pitta',
+        balance: 'excess',
+        characteristics: ['Intense energy', 'Strong digestion', 'Tendency toward inflammation and heat'],
+        recommendations: {
+          favor: ['cooling foods', 'turkey', 'barley', 'spinach', 'green beans', 'zucchini', 'coconut oil', 'cucumber', 'leafy greens'],
+          avoid: ['heating foods', 'red meat', 'lamb', 'chicken', 'fish', 'excessive spices', 'fermented foods'],
+          reasoning: 'Pitta dogs need cooling, calming foods. Avoid heating proteins and spices. Emphasize sweet, bitter, and astringent tastes.'
+        }
+      };
+    case 'vata':
+      return {
+        primaryDosha: 'vata',
+        balance: 'excess',
+        characteristics: ['Light build', 'High energy', 'Sensitive digestion', 'Prone to anxiety'],
+        recommendations: {
+          favor: ['warming foods', 'chicken', 'lamb', 'rice', 'sweet potato', 'carrot', 'pumpkin', 'olive oil', 'warming spices'],
+          avoid: ['raw foods', 'cold foods', 'excessive dry foods', 'beans', 'broccoli'],
+          reasoning: 'Vata dogs need warm, grounding, nourishing foods. Avoid cold and raw foods. Emphasize sweet, sour, and salty tastes.'
+        }
+      };
+    case 'kapha':
+      return {
+        primaryDosha: 'kapha',
+        balance: 'excess',
+        characteristics: ['Heavy build', 'Slow metabolism', 'Calm temperament', 'Prone to weight gain'],
+        recommendations: {
+          favor: ['light proteins', 'turkey', 'lean chicken', 'barley', 'spinach', 'green beans', 'broccoli', 'ginger', 'turmeric'],
+          avoid: ['heavy foods', 'excessive fats', 'sweet potato', 'dairy', 'oily foods', 'rice'],
+          reasoning: 'Kapha dogs need light, stimulating foods. Avoid heavy, oily foods. Emphasize pungent, bitter, and astringent tastes.'
+        }
+      };
+  }
+}
+
 // Get Ayurveda notes for recipe
 export function getAyurvedaNotes(ayurvedaProfile: AyurvedaProfile): string {
   return `Ayurvedic Dosha: ${ayurvedaProfile.primaryDosha.toUpperCase()} (${ayurvedaProfile.balance})\n\nCharacteristics: ${ayurvedaProfile.characteristics.join(', ')}\n\n${ayurvedaProfile.recommendations.reasoning}\n\nFavor: ${ayurvedaProfile.recommendations.favor.join(', ')}${ayurvedaProfile.recommendations.avoid.length > 0 ? `\nAvoid: ${ayurvedaProfile.recommendations.avoid.join(', ')}` : ''}`;

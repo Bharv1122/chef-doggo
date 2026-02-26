@@ -7,7 +7,7 @@ import { getHealthConditionRestrictions } from '@/lib/nutrition-utils';
 import { checkMedicationInteractions, getMedicationDisclaimerTier } from '@/lib/medication-interactions';
 import { calculateRecipeCost } from '@/lib/cost-estimation';
 import { determineTCVMConstitution, checkTCVMAlignment } from '@/lib/tcvm';
-import { determineDosha, checkAyurvedaAlignment, detectHolisticConflicts } from '@/lib/ayurveda';
+import { determineDosha, getDoshaProfile, checkAyurvedaAlignment, detectHolisticConflicts } from '@/lib/ayurveda';
 import { validateRecipeSafety, getSafetyReport } from '@/lib/safety-validation';
 import { getBreedHealthInfo } from '@/lib/breed-health-database';
 
@@ -51,7 +51,7 @@ export async function POST(req: NextRequest) {
     const healthConditions = (dogProfile.healthConditions as string[]) ?? [];
     const restrictions = getHealthConditionRestrictions(healthConditions);
 
-    // Generate recipe with portion size
+    // Generate recipe with portion size and Ayurvedic dosha
     const result = generateRecipe({
       dogName: dogProfile.name,
       dogWeight: dogProfile.weight,
@@ -69,6 +69,7 @@ export async function POST(req: NextRequest) {
         phosphorus: kibbleNutrition.phosphorus ? parseFloat(kibbleNutrition.phosphorus) : undefined,
       },
       portionSize: portion,
+      ayurvedicDosha: dogProfile.ayurvedicDosha as 'vata' | 'pitta' | 'kapha' | undefined,
     });
 
     // Check if generation failed
@@ -181,13 +182,8 @@ export async function POST(req: NextRequest) {
 
       // Ayurveda Analysis
       if (dogProfile.ayurvedicDosha) {
-        // Determine size based on weight
-        let size = 'medium';
-        if (dogProfile.weight < 25) size = 'small';
-        else if (dogProfile.weight > 60) size = 'large';
-
-        // Always use determineDosha to get full profile structure
-        const ayurvedaProfile = determineDosha(size, dogProfile.activityLevel, healthConditions);
+        // Use explicit user selection instead of recalculating
+        const ayurvedaProfile = getDoshaProfile(dogProfile.ayurvedicDosha as 'vata' | 'pitta' | 'kapha');
         
         // Check alignment for each ingredient
         const alignmentResults = ingredients.map(ingredient => ({
