@@ -7,8 +7,81 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { PlusCircle, Loader2, Info } from 'lucide-react';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
+import { PlusCircle, Loader2, Info, X } from 'lucide-react';
 import { toast } from 'sonner';
+
+// Holistic info content for the modal
+const HOLISTIC_INFO = {
+  tcvm: {
+    title: 'Traditional Chinese Veterinary Medicine (TCVM)',
+    description: `TCVM is a 3,000-year-old medical system that views health as a balance of energy (Qi) flowing through the body.
+
+**Five Element Theory:**
+Each element corresponds to specific organs, emotions, seasons, and food energetics:
+• **Wood** - Liver/Gallbladder: Supports flexibility, eye health, and stress management
+• **Fire** - Heart/Small Intestine: Promotes circulation, joy, and mental clarity
+• **Earth** - Spleen/Stomach: Enhances digestion and immune function
+• **Metal** - Lung/Large Intestine: Supports breathing, skin health, and grief processing
+• **Water** - Kidney/Bladder: Strengthens bones, joints, and promotes longevity
+
+**Thermal Nature:**
+Foods are classified by their energetic temperature:
+• **Cooling foods** (duck, rabbit, fish) for hot/yang dogs
+• **Warming foods** (chicken, lamb, venison) for cold/yin dogs
+• **Neutral foods** (pork, beef, eggs) for balanced constitutions
+
+Recipes will include appropriate food energetics based on your selections.`,
+  },
+  ayurveda: {
+    title: 'Ayurvedic Medicine',
+    description: `Ayurveda is India's 5,000-year-old "Science of Life" that identifies three fundamental constitutions (doshas):
+
+**Vata (Air + Space):**
+• Traits: High energy, nervous, thin build, dry skin, cold extremities
+• Common breeds: Greyhounds, Whippets, Poodles, Italian Greyhounds
+• Needs: Warming, grounding, moist foods; regular meal times
+• Best foods: Cooked grains, root vegetables, warming proteins
+
+**Pitta (Fire + Water):**
+• Traits: Athletic, intelligent, strong digestion, can be aggressive, runs hot
+• Common breeds: German Shepherds, Dobermans, Jack Russells, Border Collies
+• Needs: Cooling, calming foods; avoid spicy/heating ingredients
+• Best foods: Sweet fruits, leafy greens, cooling proteins like fish
+
+**Kapha (Earth + Water):**
+• Traits: Sturdy build, calm, prone to weight gain, good endurance
+• Common breeds: Saint Bernards, Basset Hounds, Bulldogs, Labs
+• Needs: Light, dry, stimulating foods; smaller portions
+• Best foods: Leafy greens, lean proteins, minimal grains
+
+Recipes will be balanced according to your dog's dosha to promote optimal health.`,
+  },
+  therapeutic: {
+    title: 'Condition-Specific Therapeutic Diets',
+    description: `Therapeutic diets are evidence-based nutritional interventions designed to support dogs with specific health conditions:
+
+**Anti-Inflammatory Diet:**
+Rich in omega-3s, turmeric, and antioxidants to reduce inflammation for allergies, arthritis, and skin issues.
+
+**Ketogenic Diet:**
+High fat, very low carb diet studied for cancer support and seizure management. Requires strict vet supervision.
+
+**Renal-Friendly Diet:**
+Lower protein quality over quantity, reduced phosphorus and sodium to ease kidney workload in dogs with CKD.
+
+**Cardiac-Friendly Diet:**
+Low sodium, adequate taurine and L-carnitine for dogs with heart disease or congestive heart failure.
+
+**Diabetic-Friendly Diet:**
+High fiber, complex carbohydrates with consistent feeding times to help regulate blood sugar levels.
+
+**Elimination Diet:**
+Single novel protein source to identify food allergies through systematic elimination and reintroduction.
+
+⚠️ **Important:** These diets should only be used under veterinary guidance with regular monitoring of your dog's condition.`,
+  },
+};
 
 interface DogProfileFormProps {
   initialData?: any;
@@ -26,6 +99,20 @@ export function DogProfileFormEnhanced({ initialData, isEdit = false }: DogProfi
   const [healthInput, setHealthInput] = useState('');
   const [dietaryInput, setDietaryInput] = useState('');
   const [medicationInput, setMedicationInput] = useState('');
+  
+  // Info modal state
+  const [infoModalOpen, setInfoModalOpen] = useState(false);
+  const [activeInfo, setActiveInfo] = useState<'tcvm' | 'ayurveda' | 'therapeutic' | null>(null);
+
+  const openInfoModal = (type: 'tcvm' | 'ayurveda' | 'therapeutic') => {
+    setActiveInfo(type);
+    setInfoModalOpen(true);
+  };
+
+  const closeInfoModal = () => {
+    setInfoModalOpen(false);
+    setActiveInfo(null);
+  };
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -406,7 +493,14 @@ export function DogProfileFormEnhanced({ initialData, isEdit = false }: DogProfi
               <div className="space-y-3 p-4 bg-amber-50 rounded-lg">
                 <div className="flex items-center gap-2">
                   <h4 className="text-md font-semibold text-[#1C1917]">Traditional Chinese Veterinary Medicine (TCVM)</h4>
-                  <Info className="w-4 h-4 text-amber-600" />
+                  <button
+                    type="button"
+                    onClick={() => openInfoModal('tcvm')}
+                    className="p-1 rounded-full hover:bg-amber-200 transition-colors"
+                    title="Learn more about TCVM"
+                  >
+                    <Info className="w-4 h-4 text-amber-600 cursor-pointer" />
+                  </button>
                 </div>
                 <p className="text-sm text-gray-600">Food energetics and Five Element constitution</p>
                 
@@ -447,7 +541,14 @@ export function DogProfileFormEnhanced({ initialData, isEdit = false }: DogProfi
               <div className="space-y-3 p-4 bg-green-50 rounded-lg">
                 <div className="flex items-center gap-2">
                   <h4 className="text-md font-semibold text-[#1C1917]">Ayurvedic Medicine</h4>
-                  <Info className="w-4 h-4 text-green-600" />
+                  <button
+                    type="button"
+                    onClick={() => openInfoModal('ayurveda')}
+                    className="p-1 rounded-full hover:bg-green-200 transition-colors"
+                    title="Learn more about Ayurveda"
+                  >
+                    <Info className="w-4 h-4 text-green-600 cursor-pointer" />
+                  </button>
                 </div>
                 <p className="text-sm text-gray-600">Dosha-based dietary principles for balance</p>
                 
@@ -474,7 +575,14 @@ export function DogProfileFormEnhanced({ initialData, isEdit = false }: DogProfi
               <div className="space-y-3 p-4 bg-blue-50 rounded-lg">
                 <div className="flex items-center gap-2">
                   <h4 className="text-md font-semibold text-[#1C1917]">Condition-Specific Therapeutic Diet</h4>
-                  <Info className="w-4 h-4 text-blue-600" />
+                  <button
+                    type="button"
+                    onClick={() => openInfoModal('therapeutic')}
+                    className="p-1 rounded-full hover:bg-blue-200 transition-colors"
+                    title="Learn more about therapeutic diets"
+                  >
+                    <Info className="w-4 h-4 text-blue-600 cursor-pointer" />
+                  </button>
                 </div>
                 <p className="text-sm text-gray-600">Evidence-based dietary modifications for health conditions</p>
                 
@@ -509,6 +617,43 @@ export function DogProfileFormEnhanced({ initialData, isEdit = false }: DogProfi
         {loading && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
         {isEdit ? 'Update Profile' : 'Create Profile'}
       </Button>
+
+      {/* Holistic Info Modal */}
+      <Dialog open={infoModalOpen} onOpenChange={setInfoModalOpen}>
+        <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2 text-xl">
+              <Info className={`w-5 h-5 ${
+                activeInfo === 'tcvm' ? 'text-amber-600' :
+                activeInfo === 'ayurveda' ? 'text-green-600' : 'text-blue-600'
+              }`} />
+              {activeInfo && HOLISTIC_INFO[activeInfo].title}
+            </DialogTitle>
+          </DialogHeader>
+          <div className="mt-4 text-sm text-gray-700 whitespace-pre-line leading-relaxed">
+            {activeInfo && HOLISTIC_INFO[activeInfo].description.split('\n').map((line, i) => {
+              // Handle bold text
+              const parts = line.split(/\*\*(.*?)\*\*/g);
+              return (
+                <p key={i} className={line.startsWith('•') ? 'ml-4' : line.startsWith('**') || /^\*\*/.test(line) ? 'font-semibold mt-3' : 'mt-1'}>
+                  {parts.map((part, j) => 
+                    j % 2 === 1 ? <strong key={j}>{part}</strong> : part
+                  )}
+                </p>
+              );
+            })}
+          </div>
+          <div className="mt-6 flex justify-end">
+            <Button
+              type="button"
+              onClick={closeInfoModal}
+              className="bg-gray-200 text-gray-800 hover:bg-gray-300"
+            >
+              Close
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </form>
   );
 }
