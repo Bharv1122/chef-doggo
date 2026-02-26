@@ -4,6 +4,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "build:restart": "next build && pm2 restart chef-doggo",
     "start": "next start",
     "lint": "next lint"
   },
