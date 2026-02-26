@@ -11,6 +11,7 @@ import {
   Scale,
   Calendar,
   Sparkles,
+  Leaf,
 } from 'lucide-react';
 
 interface DogProfile {
@@ -29,6 +30,9 @@ interface DogProfile {
   dailyCalories?: number;
   nutritionPhilosophy?: string;
   conditionDiet?: string;
+  ayurvedicDosha?: string;
+  tcvmConstitution?: string;
+  tcvmThermalNature?: string;
 }
 
 interface DogProfileSummaryProps {
@@ -204,6 +208,47 @@ export function DogProfileSummary({ dog }: DogProfileSummaryProps) {
               </span>
             ))}
           </div>
+        </div>
+      )}
+
+      {/* Holistic Options Section - PROMINENTLY DISPLAYED */}
+      {(dog.ayurvedicDosha || dog.tcvmConstitution || dog.tcvmThermalNature) && (
+        <div className="p-4 bg-gradient-to-r from-green-50 to-emerald-50 rounded-lg border-2 border-green-400">
+          <div className="flex items-center gap-2 mb-3">
+            <div className="p-1.5 bg-green-500 rounded-full">
+              <Leaf className="w-4 h-4 text-white" />
+            </div>
+            <h4 className="text-sm font-semibold text-[#1C1917]">🌿 Holistic Options Active</h4>
+          </div>
+          <p className="text-xs text-green-700 mb-3">
+            Your recipe will be customized based on these traditional healing system preferences:
+          </p>
+          <div className="flex flex-wrap gap-2">
+            {dog.ayurvedicDosha && (
+              <span className="px-3 py-1.5 bg-green-500 text-white rounded-full text-sm font-semibold flex items-center gap-1">
+                <span>🧘</span> Ayurvedic: {dog.ayurvedicDosha.charAt(0).toUpperCase() + dog.ayurvedicDosha.slice(1)} Dosha
+              </span>
+            )}
+            {dog.tcvmConstitution && (
+              <span className="px-3 py-1.5 bg-amber-500 text-white rounded-full text-sm font-semibold flex items-center gap-1">
+                <span>☯️</span> TCVM: {dog.tcvmConstitution.charAt(0).toUpperCase() + dog.tcvmConstitution.slice(1)} Element
+              </span>
+            )}
+            {dog.tcvmThermalNature && (
+              <span className="px-3 py-1.5 bg-blue-500 text-white rounded-full text-sm font-semibold flex items-center gap-1">
+                {dog.tcvmThermalNature === 'yang-hot' ? '🔥' : dog.tcvmThermalNature === 'yin-cold' ? '❄️' : '⚖️'}
+                {' '}{dog.tcvmThermalNature.replace('-', ' / ')}
+              </span>
+            )}
+          </div>
+          {dog.ayurvedicDosha && (
+            <div className="mt-3 text-xs text-green-700 bg-white/60 p-2 rounded">
+              <strong>What this means:</strong>{' '}
+              {dog.ayurvedicDosha === 'pitta' && 'Recipe will use cooling ingredients (turkey, zucchini, barley, coconut oil) to balance heat and inflammation.'}
+              {dog.ayurvedicDosha === 'vata' && 'Recipe will use warming, grounding ingredients (chicken, sweet potato, rice, olive oil) to calm nervous energy.'}
+              {dog.ayurvedicDosha === 'kapha' && 'Recipe will use light, stimulating ingredients (lean turkey, broccoli, barley, turmeric) to boost metabolism.'}
+            </div>
+          )}
         </div>
       )}
 

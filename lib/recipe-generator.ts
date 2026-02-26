@@ -56,6 +56,11 @@ interface GeneratedRecipe {
     storageInstructions: string;
     reheatingInstructions: string;
   };
+  holisticApplied?: {
+    ayurvedicDosha?: string;
+    doshaDescription?: string;
+    ingredientPrinciples?: string[];
+  };
 }
 
 // Creative recipe name generator
@@ -140,6 +145,9 @@ export function generateRecipe(params: RecipeGenerationParams): GeneratedRecipe 
     // Generate portion info
     const portionInfo = generatePortionInfo(params.portionSize, params.dailyCalories);
 
+    // Generate holistic applied info
+    const holisticApplied = generateHolisticApplied(params.ayurvedicDosha);
+
     return {
       name: generateRecipeName(params.nutritionPhilosophy),
       ingredients: scaledIngredients,
@@ -149,6 +157,7 @@ export function generateRecipe(params: RecipeGenerationParams): GeneratedRecipe 
       servingSize,
       transitionGuide,
       portionInfo,
+      holisticApplied,
     };
   } catch (error) {
     return {
@@ -273,6 +282,11 @@ function generateIngredients(params: RecipeGenerationParams) {
   // Calculate portions based on calorie needs
   const caloriesPerDay = params.dailyCalories;
   const dosha = params.ayurvedicDosha;
+  
+  // DEBUG: Log dosha selection
+  console.log('=== RECIPE GENERATOR DEBUG ===');
+  console.log('Generating ingredients for dosha:', dosha || 'NONE (standard recipe)');
+  console.log('================================');
   
   // 40% protein sources - customized by dosha
   const proteinCalories = caloriesPerDay * 0.4;
@@ -573,4 +587,52 @@ function generateTransitionGuide() {
 function calculateServingSize(weight: number, calories: number): string {
   const cupsPerDay = Math.round((calories / 400) * 10) / 10; // rough estimate
   return `${cupsPerDay} cups per day (split into 2 meals)`;
+}
+
+// Generate holistic applied metadata
+function generateHolisticApplied(dosha?: 'vata' | 'pitta' | 'kapha'): GeneratedRecipe['holisticApplied'] {
+  if (!dosha) {
+    return undefined;
+  }
+
+  const doshaInfo: Record<string, { description: string; principles: string[] }> = {
+    pitta: {
+      description: 'Pitta (Fire/Water) - This recipe uses COOLING ingredients to balance heat and inflammation',
+      principles: [
+        '🧊 Cooling protein: Turkey instead of heating chicken/beef',
+        '🥬 Cooling vegetables: Zucchini, spinach, green beans',
+        '🌾 Cooling grain: Barley (balances excess heat)',
+        '🥥 Cooling fat: Coconut oil (reduces Pitta fire)',
+        '❄️ Overall thermal nature: Cooling to pacify Pitta'
+      ]
+    },
+    vata: {
+      description: 'Vata (Air/Space) - This recipe uses WARMING, GROUNDING ingredients to calm nervous energy',
+      principles: [
+        '🔥 Warming protein: Chicken (grounding and nourishing)',
+        '🍠 Grounding vegetables: Sweet potato, carrots, pumpkin',
+        '🍚 Easy-to-digest grain: White rice (gentle on sensitive digestion)',
+        '🫒 Nourishing fat: Olive oil (builds strength)',
+        '☀️ Overall thermal nature: Warming to pacify Vata'
+      ]
+    },
+    kapha: {
+      description: 'Kapha (Earth/Water) - This recipe uses LIGHT, STIMULATING ingredients to boost metabolism',
+      principles: [
+        '🪶 Light protein: Lean turkey (easy to digest)',
+        '🥦 Stimulating vegetables: Broccoli, spinach, green beans',
+        '🌾 Light grain: Barley (minimal, or grain-free)',
+        '🐟 Minimal fat: Fish oil only (omega-3s without excess)',
+        '🌶️ Metabolic booster: Turmeric (stimulates digestion)',
+        '💨 Overall thermal nature: Light and dry to pacify Kapha'
+      ]
+    }
+  };
+
+  const info = doshaInfo[dosha];
+  return {
+    ayurvedicDosha: dosha.charAt(0).toUpperCase() + dosha.slice(1),
+    doshaDescription: info.description,
+    ingredientPrinciples: info.principles
+  };
 }

@@ -125,6 +125,7 @@ model Recipe {
   recipeImageUrl    String?  // Phase 1B: AI-generated recipe image
   costEstimate      Json?    // Phase 1B: {total, perServing, perDay, kibbleComparison}
   portionInfo       Json?    // Portion size info: {type, label, totalServings, mealsPerDay, days, storageInstructions, reheatingInstructions}
+  holisticApplied   Json?    // Holistic info: {ayurvedicDosha, doshaDescription, ingredientPrinciples}
   isFavorite        Boolean  @default(false)
   createdAt         DateTime @default(now())
   updatedAt         DateTime @updatedAt

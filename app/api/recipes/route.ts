@@ -61,6 +61,7 @@ export async function POST(req: NextRequest) {
       servingSize,
       transitionGuide,
       portionInfo,
+      holisticApplied,
     } = body;
 
     if (!dogProfileId || !name || !ingredients || !instructions) {
@@ -91,6 +92,7 @@ export async function POST(req: NextRequest) {
         servingSize,
         transitionGuide: transitionGuide ?? [],
         portionInfo: portionInfo ?? null,
+        holisticApplied: holisticApplied ?? null,
       },
     });
 

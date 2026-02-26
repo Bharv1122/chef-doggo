@@ -47,6 +47,18 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Dog profile not found' }, { status: 404 });
     }
 
+    // DEBUG: Log holistic options from the database
+    console.log('=== HOLISTIC OPTIONS DEBUG ===');
+    console.log('Dog:', dogProfile.name);
+    console.log('ayurvedicDosha:', dogProfile.ayurvedicDosha);
+    console.log('tcvmConstitution:', dogProfile.tcvmConstitution);
+    console.log('tcvmThermalNature:', dogProfile.tcvmThermalNature);
+    console.log('nutritionPhilosophy:', dogProfile.nutritionPhilosophy);
+    console.log('conditionDiet:', dogProfile.conditionDiet);
+    console.log('useAyurveda:', dogProfile.useAyurveda);
+    console.log('useTCVM:', dogProfile.useTCVM);
+    console.log('=============================');
+
     // Check health conditions for critical warnings
     const healthConditions = (dogProfile.healthConditions as string[]) ?? [];
     const restrictions = getHealthConditionRestrictions(healthConditions);
