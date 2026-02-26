@@ -24,7 +24,7 @@ export async function POST(req: NextRequest) {
     const userId = (session.user as any)?.id;
     const body = await req.json();
 
-    const { dogProfileId, kibbleNutrition, portionSize } = body;
+    const { dogProfileId, kibbleNutrition, portionSize, recipeType } = body;
 
     if (!dogProfileId || !kibbleNutrition) {
       return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
@@ -49,7 +49,7 @@ export async function POST(req: NextRequest) {
     const healthConditions = (dogProfile.healthConditions as string[]) ?? [];
     const restrictions = getHealthConditionRestrictions(healthConditions);
 
-    // Generate recipe with portion size
+    // Generate recipe with portion size and recipe type
     const result = generateRecipe({
       dogName: dogProfile.name,
       dogWeight: dogProfile.weight,
@@ -59,6 +59,9 @@ export async function POST(req: NextRequest) {
       allergies: (dogProfile.allergies as string[]) ?? [],
       healthConditions,
       dietaryRestrictions: (dogProfile.dietaryRestrictions as string[]) ?? [],
+      dislikes: [], // Not stored in profile yet
+      activityLevel: dogProfile.activityLevel ?? undefined,
+      recipeType: recipeType ?? 'regular',
       kibbleNutrition: {
         protein: parseFloat(kibbleNutrition.protein),
         fat: parseFloat(kibbleNutrition.fat),
