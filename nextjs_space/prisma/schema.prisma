@@ -85,6 +85,7 @@ model DogProfile {
   allergies             Json     @default("[]")
   healthConditions      Json     @default("[]")
   dietaryRestrictions   Json     @default("[]")
+  dislikes              Json     @default("[]")  // Ingredients the dog doesn't like (will be avoided in recipes)
   medications           Json     @default("[]")  // Phase 1B: Array of medication names
   
   // Phase 2: Holistic Nutrition Options
