@@ -21,10 +21,12 @@ export function DogProfileFormEnhanced({ initialData, isEdit = false }: DogProfi
   const [allergies, setAllergies] = useState<string[]>(initialData?.allergies ?? []);
   const [healthConditions, setHealthConditions] = useState<string[]>(initialData?.healthConditions ?? []);
   const [dietaryRestrictions, setDietaryRestrictions] = useState<string[]>(initialData?.dietaryRestrictions ?? []);
+  const [dislikes, setDislikes] = useState<string[]>(initialData?.dislikes ?? []);
   const [medications, setMedications] = useState<string[]>(initialData?.medications ?? []);
   const [allergyInput, setAllergyInput] = useState('');
   const [healthInput, setHealthInput] = useState('');
   const [dietaryInput, setDietaryInput] = useState('');
+  const [dislikeInput, setDislikeInput] = useState('');
   const [medicationInput, setMedicationInput] = useState('');
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
@@ -50,6 +52,7 @@ export function DogProfileFormEnhanced({ initialData, isEdit = false }: DogProfi
       allergies,
       healthConditions,
       dietaryRestrictions,
+      dislikes,
       medications,
     };
 
@@ -102,6 +105,13 @@ export function DogProfileFormEnhanced({ initialData, isEdit = false }: DogProfi
     if (medicationInput?.trim?.() && !medications?.includes?.(medicationInput.trim())) {
       setMedications([...(medications ?? []), medicationInput.trim()]);
       setMedicationInput('');
+    }
+  };
+
+  const addDislike = () => {
+    if (dislikeInput?.trim?.() && !dislikes?.includes?.(dislikeInput.trim())) {
+      setDislikes([...(dislikes ?? []), dislikeInput.trim()]);
+      setDislikeInput('');
     }
   };
 
@@ -324,6 +334,41 @@ export function DogProfileFormEnhanced({ initialData, isEdit = false }: DogProfi
                         <button
                           type="button"
                           onClick={() => setDietaryRestrictions(dietaryRestrictions.filter((_, idx) => idx !== i))}
+                          className="hover:text-gray-200"
+                        >
+                          ×
+                        </button>
+                      </span>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <div>
+                <Label>Dislikes</Label>
+                <p className="text-sm text-gray-600 mb-2">Ingredients your dog doesn't like (will be avoided in recipes)</p>
+                <div className="flex gap-2">
+                  <Input
+                    value={dislikeInput}
+                    onChange={(e) => setDislikeInput(e.target.value)}
+                    placeholder="e.g., fish, pumpkin, carrots"
+                    onKeyPress={(e) => e.key === 'Enter' && (e.preventDefault(), addDislike())}
+                  />
+                  <Button type="button" onClick={addDislike} size="sm">
+                    <PlusCircle className="w-4 h-4" />
+                  </Button>
+                </div>
+                {dislikes?.length > 0 && (
+                  <div className="flex flex-wrap gap-2 mt-2">
+                    {dislikes.map((dislike, i) => (
+                      <span
+                        key={i}
+                        className="px-3 py-1 bg-purple-500 text-white rounded-full text-sm flex items-center gap-2"
+                      >
+                        {dislike}
+                        <button
+                          type="button"
+                          onClick={() => setDislikes(dislikes.filter((_, idx) => idx !== i))}
                           className="hover:text-gray-200"
                         >
                           ×

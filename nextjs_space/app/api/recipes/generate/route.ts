@@ -59,6 +59,7 @@ export async function POST(req: NextRequest) {
       allergies: (dogProfile.allergies as string[]) ?? [],
       healthConditions,
       dietaryRestrictions: (dogProfile.dietaryRestrictions as string[]) ?? [],
+      dislikes: (dogProfile.dislikes as string[]) ?? [],
       kibbleNutrition: {
         protein: parseFloat(kibbleNutrition.protein),
         fat: parseFloat(kibbleNutrition.fat),
